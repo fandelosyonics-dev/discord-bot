@@ -6,6 +6,7 @@ Bot con moderación, utilidades, economía, niveles, tickets y minijuegos. Coman
 ```
 pip install -r requirements.txt
 echo 'DISCORD_TOKEN=tu_token' > .env
+python setup_db.py   # opcional, el bot lo hace solo
 python bot.py
 ```
 Activa **Server Members Intent** y **Message Content Intent** en el portal de desarrolladores.
