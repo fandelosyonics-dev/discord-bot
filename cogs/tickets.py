@@ -1,10 +1,11 @@
+import os
 import io, time, asyncio
 import discord
 from discord import app_commands
 from discord.ext import commands
 import aiosqlite
 
-DB = "bot.db"
+DB = os.getenv("DB_PATH", "bot.db")
 CATS = [("Soporte", "🛠️"), ("Reporte", "🚨"), ("Compras", "🛒"), ("Otro", "❓")]
 
 async def init():
