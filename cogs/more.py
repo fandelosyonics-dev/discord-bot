@@ -1,10 +1,11 @@
+import os
 import random, time, re, datetime
 import discord
 from discord import app_commands
 from discord.ext import commands, tasks
 import aiosqlite
 
-DB = "bot.db"
+DB = os.getenv("DB_PATH", "bot.db")
 
 class RoleButton(discord.ui.DynamicItem[discord.ui.Button], template=r"rb:(?P<id>[0-9]+)"):
     def __init__(self, role_id, label="Rol"):
