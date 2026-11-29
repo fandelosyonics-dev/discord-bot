@@ -1,0 +1,22 @@
+# Bot de Discord en español
+
+Bot con moderación, utilidades, economía, niveles, tickets y minijuegos. Comandos slash. Escribe `/ayuda` para ver todo.
+
+## Instalar
+```
+pip install -r requirements.txt
+echo 'DISCORD_TOKEN=tu_token' > .env
+python bot.py
+```
+Activa **Server Members Intent** y **Message Content Intent** en el portal de desarrolladores.
+Nunca subas tu `.env` ni compartas tu token.
+
+## Funciones
+- **Moderación:** kick, ban, softban, timeout, warns (3 = aislamiento), clear, slowmode, lock/unlock, antilink, antispam, palabras prohibidas, snipe, logs.
+- **Tickets:** panel con menú de categorías, reclamar, añadir/quitar usuarios, transcripción al cerrar.
+- **Sorteos** con botón, reroll. **Roles por botón.** **Starboard.**
+- **Economía y niveles:** daily, trabajar, apostar, XP por chatear.
+- **Minijuegos:** tres en raya, blackjack, trivia, slots, adivina, ppt, 8ball y más.
+- **Utilidades:** encuestas, recordatorios, calc, QR, AFK, info de usuario/servidor.
+
+Configuración rápida (admin): `/config_bienvenida`, `/config_logs`, `/ticket_staff`, `/ticket_logs`, `/ticket_panel`.
