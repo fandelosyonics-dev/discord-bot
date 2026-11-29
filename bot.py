@@ -59,7 +59,7 @@ async def on_ready():
     await init_db()
     await bot.tree.sync()
     if not check_reminders.is_running(): check_reminders.start()
-    await bot.change_presence(activity=discord.Game("/ayuda"))
+    await bot.change_presence(status=discord.Status.dnd, activity=discord.Game("/Help"))
     print(f"Conectado como {bot}")
 
 @bot.event
@@ -99,6 +99,10 @@ async def on_message(msg):
     await bot.process_commands(msg)
 
 # ---------- Ayuda ----------
+@bot.tree.command(name="help", description="Lista de comandos")
+async def help_(i: discord.Interaction):
+    await ayuda.callback(i)
+
 @bot.tree.command(description="Lista de comandos")
 async def ayuda(i: discord.Interaction):
     e = discord.Embed(title="📖 Comandos", color=0x5865F2)
