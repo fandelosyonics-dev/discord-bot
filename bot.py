@@ -16,6 +16,7 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 # ---------- DB ----------
 async def init_db():
     async with aiosqlite.connect(DB) as db:
+        await db.execute("PRAGMA journal_mode=WAL")
         await db.executescript("""
         CREATE TABLE IF NOT EXISTS config(guild_id INTEGER PRIMARY KEY, welcome_ch INTEGER, log_ch INTEGER, autorole INTEGER, ticket_cat INTEGER);
         CREATE TABLE IF NOT EXISTS economy(guild_id INTEGER, user_id INTEGER, coins INTEGER DEFAULT 0, last_daily REAL DEFAULT 0, PRIMARY KEY(guild_id,user_id));
