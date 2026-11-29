@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 DB = os.getenv("DB_PATH", "bot.db")
+os.makedirs(os.path.dirname(os.path.abspath(DB)), exist_ok=True)
 intents = discord.Intents.default()
 intents.members = True
 intents.message_content = True
@@ -56,8 +57,11 @@ async def add_coins(gid, uid, n):
 # ---------- Eventos ----------
 @bot.event
 async def on_ready():
+    if getattr(bot, "_ready_done", False): return
+    bot._ready_done = True
     await init_db()
-    await bot.tree.sync()
+    try: await bot.tree.sync()
+    except Exception as e: print("Error sync:", e)
     if not check_reminders.is_running(): check_reminders.start()
     await bot.change_presence(status=discord.Status.dnd, activity=discord.Game("/Help"))
     print(f"Conectado como {bot}")
@@ -389,16 +393,44 @@ async def on_err(i: discord.Interaction, err):
         msg = f"⏳ Espera {int(err.retry_after // 60)} min."
     elif isinstance(err, app_commands.MissingPermissions):
         msg = "No tienes permisos."
+    elif isinstance(err, app_commands.CheckFailure):
+        return
     else:
-        msg = "Algo salió mal."; print(err)
-    if i.response.is_done(): await i.followup.send(msg, ephemeral=True)
-    else: await i.response.send_message(msg, ephemeral=True)
+        msg = "Algo salió mal."; print("Error en comando:", repr(err))
+    try:
+        if i.response.is_done(): await i.followup.send(msg, ephemeral=True)
+        else: await i.response.send_message(msg, ephemeral=True)
+    except discord.HTTPException: pass
+
+# ---------- Solo en servidores + errores de comandos ----------
+async def _guild_only(i: discord.Interaction):
+    if i.guild is None:
+        await i.response.send_message("Este comando solo funciona en un servidor.", ephemeral=True)
+        return False
+    return True
+bot.tree.interaction_check = _guild_only
+
+@bot.event
+async def on_error(event, *args, **kwargs):
+    import traceback; traceback.print_exc()
 
 async def main():
+    token = os.getenv("DISCORD_TOKEN", "").strip().strip('"').strip("'")
+    if not token:
+        raise SystemExit("Falta DISCORD_TOKEN. Crea el archivo .env o la variable de entorno.")
     async with bot:
-        await bot.load_extension("cogs.extras")
-        await bot.load_extension("cogs.tickets")
-        await bot.load_extension("cogs.more")
-        await bot.start(os.getenv("DISCORD_TOKEN"))
+        for ext in ("cogs.extras", "cogs.tickets", "cogs.more"):
+            try: await bot.load_extension(ext)
+            except Exception as e: print(f"No pude cargar {ext}: {e!r}")
+        await bot.start(token)
 
-asyncio.run(main())
+if __name__ == "__main__":
+    import traceback
+    try:
+        asyncio.run(main())
+    except discord.PrivilegedIntentsRequired:
+        raise SystemExit("Activa 'Server Members Intent' y 'Message Content Intent' en discord.com/developers → Bot.")
+    except discord.LoginFailure:
+        raise SystemExit("Token inválido. Revisa DISCORD_TOKEN (¿lo reseteaste? usa el nuevo).")
+    except KeyboardInterrupt:
+        pass
