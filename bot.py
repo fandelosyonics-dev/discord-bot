@@ -6,7 +6,7 @@ import aiosqlite
 from dotenv import load_dotenv
 
 load_dotenv()
-DB = "bot.db"
+DB = os.getenv("DB_PATH", "bot.db")
 intents = discord.Intents.default()
 intents.members = True
 intents.message_content = True
