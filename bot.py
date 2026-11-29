@@ -112,11 +112,11 @@ async def help_(i: discord.Interaction):
 async def ayuda(i: discord.Interaction):
     e = discord.Embed(title="📖 Comandos", color=0x5865F2)
     e.add_field(name="🛡️ Moderación", value="/kick /ban /unban /softban /banlist /timeout /untimeout /warn /warns /clearwarns /clear /slowmode /lock /unlock /apodo /rol_dar /rol_quitar /antilink /palabra_add /palabra_quitar /snipe", inline=False)
-    e.add_field(name="⚙️ Config (admin)", value="/config_bienvenida /config_logs /config_autorol /ticket_panel /ticket_staff /ticket_logs /sorteo /panel_roles /starboard", inline=False)
-    e.add_field(name="🪙 Economía", value="/balance /daily /trabajar /dar /apostar /top_monedas", inline=False)
+    e.add_field(name="⚙️ Config (admin)", value="/config_bienvenida /config_logs /config_autorol /ticket_panel /ticket_staff /ticket_logs /sorteo /panel_roles /starboard /panel_verificacion /config_cumples /tienda_add", inline=False)
+    e.add_field(name="🪙 Economía", value="/balance /daily /trabajar /dar /apostar /top_monedas /tienda /comprar /inventario /rep /top_rep", inline=False)
     e.add_field(name="⭐ Niveles", value="/rango /top_xp", inline=False)
-    e.add_field(name="🎮 Diversión", value="/8ball /dado /moneda /elegir /meme_texto /ppt /tictactoe /blackjack /trivia /slots /adivina /ship /abrazo /porcentaje /reverso /chiste", inline=False)
-    e.add_field(name="🔧 Utilidad", value="/ping /avatar /userinfo /serverinfo /roleinfo /botinfo /icono /encuesta /recordar /anunciar /calc /qr /afk_ /sugerencia /decir /cuenta", inline=False)
+    e.add_field(name="🎮 Diversión", value="/8ball /dado /moneda /elegir /meme_texto /ppt /ruleta /robar /tictactoe /blackjack /trivia /slots /adivina /ship /abrazo /porcentaje /reverso /chiste", inline=False)
+    e.add_field(name="🔧 Utilidad", value="/ping /avatar /userinfo /serverinfo /roleinfo /botinfo /icono /encuesta /recordar /anunciar /calc /qr /afk_ /sugerencia /decir /cuenta /clima /perfil /cumple /cumples /embed", inline=False)
     await i.response.send_message(embed=e)
 
 # ---------- Moderación ----------
@@ -420,7 +420,7 @@ async def main():
     if not token:
         raise SystemExit("Falta DISCORD_TOKEN. Crea el archivo .env o la variable de entorno.")
     async with bot:
-        for ext in ("cogs.extras", "cogs.tickets", "cogs.more"):
+        for ext in ("cogs.extras", "cogs.tickets", "cogs.more", "cogs.social"):
             try: await bot.load_extension(ext)
             except Exception as e: print(f"No pude cargar {ext}: {e!r}")
         await bot.start(token)
