@@ -1,4 +1,4 @@
-# Bot de Discord en español
+# Bot de Discord en español — v1.2.0
 
 Bot con moderación, utilidades, economía, niveles, tickets y minijuegos. Comandos slash. Escribe `/ayuda` para ver todo.
 
