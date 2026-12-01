@@ -21,3 +21,7 @@ Nunca subas tu `.env` ni compartas tu token.
 - **Utilidades:** encuestas, recordatorios, calc, QR, AFK, info de usuario/servidor.
 
 Configuración rápida (admin): `/config_bienvenida`, `/config_logs`, `/ticket_staff`, `/ticket_logs`, `/ticket_panel`.
+
+## Ajustes (admin)
+`/ajustes antilink`, `palabra_add`, `palabra_quitar`, `palabras`, `bienvenida_mensaje` (usa {user} {server} {count}), `niveles_canal`, `nivel_rol`.
+Todo se guarda en la base de datos y sobrevive reinicios. Respaldo automático diario en la carpeta `backups/` (7 últimos); `/backup` te manda uno.
