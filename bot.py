@@ -2,7 +2,8 @@ import os, random, time, datetime, asyncio
 import discord
 from discord import app_commands
 from discord.ext import commands, tasks
-import aiosqlite
+import aiosqlite, json
+from utils import get_setting, init_settings
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -60,7 +61,7 @@ async def add_coins(gid, uid, n):
 async def on_ready():
     if getattr(bot, "_ready_done", False): return
     bot._ready_done = True
-    await init_db()
+    await init_db(); await init_settings()
     try: await bot.tree.sync()
     except Exception as e: print("Error sync:", e)
     if not check_reminders.is_running(): check_reminders.start()
@@ -74,7 +75,9 @@ async def on_member_join(m):
         try: await m.add_roles(r)
         except discord.Forbidden: pass
     if w and (ch := m.guild.get_channel(w)):
-        e = discord.Embed(title="¡Bienvenido/a! 🎉", description=f"Hola {m.mention}, ya somos **{m.guild.member_count}** miembros.", color=0x57F287)
+        custom = await get_setting(m.guild.id, "welcome_msg")
+        txt = custom.format(user=m.mention, server=m.guild.name, count=m.guild.member_count) if custom else f"Hola {m.mention}, ya somos **{m.guild.member_count}** miembros."
+        e = discord.Embed(title="¡Bienvenido/a! 🎉", description=txt, color=0x57F287)
         e.set_thumbnail(url=m.display_avatar.url)
         await ch.send(embed=e)
 
@@ -99,26 +102,24 @@ async def on_message(msg):
         _xp_cd[k] = time.time()
         async with aiosqlite.connect(DB) as db:
             await db.execute("INSERT OR IGNORE INTO xp(guild_id,user_id) VALUES(?,?)", k)
-            await db.execute("UPDATE xp SET xp=xp+? WHERE guild_id=? AND user_id=?", (random.randint(10, 20), *k))
+            c = await db.execute("SELECT xp FROM xp WHERE guild_id=? AND user_id=?", k); old = (await c.fetchone())[0]
+            new = old + random.randint(10, 20)
+            await db.execute("UPDATE xp SET xp=? WHERE guild_id=? AND user_id=?", (new, *k))
             await db.commit()
+        lo, ln = int((old / 100) ** 0.5), int((new / 100) ** 0.5)
+        if ln > lo:
+            chid = int(await get_setting(msg.guild.id, "level_ch", 0) or 0)
+            ch = msg.guild.get_channel(chid) if chid else msg.channel
+            try: await ch.send(f"🎉 {msg.author.mention} subió al **nivel {ln}**")
+            except discord.HTTPException: pass
+            roles = json.loads(await get_setting(msg.guild.id, "level_roles", "{}"))
+            for lvl, rid in roles.items():
+                if int(lvl) <= ln and (r := msg.guild.get_role(rid)) and r not in msg.author.roles:
+                    try: await msg.author.add_roles(r)
+                    except discord.Forbidden: pass
     await bot.process_commands(msg)
 
 # ---------- Ayuda ----------
-@bot.tree.command(name="help", description="Lista de comandos")
-async def help_(i: discord.Interaction):
-    await ayuda.callback(i)
-
-@bot.tree.command(description="Lista de comandos")
-async def ayuda(i: discord.Interaction):
-    e = discord.Embed(title="📖 Comandos", color=0x5865F2)
-    e.add_field(name="🛡️ Moderación", value="/kick /ban /unban /softban /banlist /timeout /untimeout /warn /warns /clearwarns /clear /slowmode /lock /unlock /apodo /rol_dar /rol_quitar /antilink /palabra_add /palabra_quitar /snipe", inline=False)
-    e.add_field(name="⚙️ Config (admin)", value="/config_bienvenida /config_logs /config_autorol /ticket_panel /ticket_staff /ticket_logs /sorteo /panel_roles /starboard /panel_verificacion /config_cumples /tienda_add", inline=False)
-    e.add_field(name="🪙 Economía", value="/balance /daily /trabajar /dar /apostar /top_monedas /tienda /comprar /inventario /rep /top_rep", inline=False)
-    e.add_field(name="⭐ Niveles", value="/rango /top_xp", inline=False)
-    e.add_field(name="🎮 Diversión", value="/8ball /dado /moneda /elegir /meme_texto /ppt /ruleta /robar /tictactoe /blackjack /trivia /slots /adivina /ship /abrazo /porcentaje /reverso /chiste", inline=False)
-    e.add_field(name="🔧 Utilidad", value="/ping /avatar /userinfo /serverinfo /roleinfo /botinfo /icono /encuesta /recordar /anunciar /calc /qr /afk_ /sugerencia /decir /cuenta /clima /perfil /cumple /cumples /embed", inline=False)
-    await i.response.send_message(embed=e)
-
 # ---------- Moderación ----------
 mod = app_commands.default_permissions
 def hierarchy_ok(i, t):
@@ -255,9 +256,15 @@ async def trabajar(i: discord.Interaction):
 
 @bot.tree.command(description="Regalar monedas")
 async def dar(i: discord.Interaction, usuario: discord.Member, cantidad: app_commands.Range[int, 1, 1000000]):
-    if usuario.bot or usuario == i.user or await coins(i.guild.id, i.user.id) < cantidad:
+    if usuario.bot or usuario == i.user:
         return await i.response.send_message("No se puede.", ephemeral=True)
-    await add_coins(i.guild.id, i.user.id, -cantidad); await add_coins(i.guild.id, usuario.id, cantidad)
+    async with aiosqlite.connect(DB) as db:
+        cur = await db.execute("UPDATE economy SET coins=coins-? WHERE guild_id=? AND user_id=? AND coins>=?", (cantidad, i.guild.id, i.user.id, cantidad))
+        if cur.rowcount == 0:
+            return await i.response.send_message("No tienes suficientes monedas.", ephemeral=True)
+        await db.execute("INSERT OR IGNORE INTO economy(guild_id,user_id) VALUES(?,?)", (i.guild.id, usuario.id))
+        await db.execute("UPDATE economy SET coins=coins+? WHERE guild_id=? AND user_id=?", (cantidad, i.guild.id, usuario.id))
+        await db.commit()
     await i.response.send_message(f"💸 Diste {cantidad} monedas a {usuario.mention}.")
 
 @bot.tree.command(description="Apuesta: 50% de duplicar")
@@ -420,7 +427,7 @@ async def main():
     if not token:
         raise SystemExit("Falta DISCORD_TOKEN. Crea el archivo .env o la variable de entorno.")
     async with bot:
-        for ext in ("cogs.extras", "cogs.tickets", "cogs.more", "cogs.social"):
+        for ext in ("cogs.extras", "cogs.tickets", "cogs.more", "cogs.social", "cogs.mejoras"):
             try: await bot.load_extension(ext)
             except Exception as e: print(f"No pude cargar {ext}: {e!r}")
         await bot.start(token)
