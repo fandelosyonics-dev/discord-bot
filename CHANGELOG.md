@@ -1,0 +1,18 @@
+# Changelog
+
+## 1.2.0
+- Ajustes persistentes en base de datos (`/ajustes`): antilink, palabras prohibidas, bienvenida personalizada, niveles.
+- Menú de ayuda interactivo (`/help`, `/ayuda`) generado automáticamente.
+- Avisos de subida de nivel y roles por nivel.
+- Más logs: ediciones, bans, roles, apodos, canales, cuentas nuevas.
+- Respaldos diarios de la base de datos y `/backup`.
+- Módulo social: tienda, ruleta, robar, reputación, verificación, cumpleaños, clima, perfil.
+- Anti-crash: validaciones de token e intents, carga tolerante de módulos.
+- Estado "No molestar" con `/Help`.
+- Corrección: `/dar` ya no permite gastar monedas que no se tienen.
+
+## 1.1.0
+- Tickets con categorías, reclamar, transcripción. Sorteos, roles por botón, starboard.
+
+## 1.0.0
+- Moderación, economía, niveles, minijuegos y utilidades.
