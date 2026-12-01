@@ -241,7 +241,7 @@ class Extras(commands.Cog):
         e.add_field(name="Creado", value=discord.utils.format_dt(rol.created_at, "R")); await i.response.send_message(embed=e)
     @app_commands.command(description="Estado del bot")
     async def botinfo(self, i: discord.Interaction):
-        e = discord.Embed(title="🤖 Bot", color=0x5865F2); e.add_field(name="Servidores", value=len(self.bot.guilds))
+        e = discord.Embed(title="🤖 Bot", color=0x5865F2); e.add_field(name="Versión", value=open("VERSION").read().strip() if __import__("os").path.exists("VERSION") else "?"); e.add_field(name="Servidores", value=len(self.bot.guilds))
         e.add_field(name="Latencia", value=f"{round(self.bot.latency*1000)} ms"); e.add_field(name="Comandos", value=len(self.bot.tree.get_commands()))
         await i.response.send_message(embed=e)
     @app_commands.command(description="Generar código QR")
