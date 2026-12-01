@@ -1,5 +1,6 @@
-import random, re, ast, operator, asyncio, time, datetime
+import json, random, re, ast, operator, asyncio, time, datetime
 import discord
+from utils import get_setting, set_setting, all_settings, init_settings
 from discord import app_commands
 from discord.ext import commands
 
@@ -112,6 +113,48 @@ class TriviaView(discord.ui.View):
         return cb
 
 class Extras(commands.Cog):
+    ajustes = app_commands.Group(name="ajustes", description="Ajustes del servidor (admin)", default_permissions=discord.Permissions(administrator=True), guild_only=True)
+
+    async def cog_load(self):
+        await init_settings()
+        for g, v in await all_settings("antilink"):
+            if v == "1": self.antilink.add(g)
+        for g, v in await all_settings("badwords"):
+            self.badwords[g] = {w for w in v.split("\n") if w}
+
+    @ajustes.command(name="antilink", description="Activar o desactivar el bloqueo de links")
+    async def a_antilink(self, i: discord.Interaction, activo: bool):
+        (self.antilink.add if activo else self.antilink.discard)(i.guild.id)
+        await set_setting(i.guild.id, "antilink", "1" if activo else "0")
+        await i.response.send_message(f"🔗 Antilink: {'ON' if activo else 'OFF'}")
+
+    @ajustes.command(name="palabra_add", description="Añadir palabra prohibida")
+    async def a_padd(self, i: discord.Interaction, palabra: str):
+        w = self.badwords.setdefault(i.guild.id, set()); w.add(palabra.lower().strip())
+        await set_setting(i.guild.id, "badwords", "\n".join(sorted(w))); await i.response.send_message("✅ Añadida.", ephemeral=True)
+
+    @ajustes.command(name="palabra_quitar", description="Quitar palabra prohibida")
+    async def a_pdel(self, i: discord.Interaction, palabra: str):
+        w = self.badwords.setdefault(i.guild.id, set()); w.discard(palabra.lower().strip())
+        await set_setting(i.guild.id, "badwords", "\n".join(sorted(w))); await i.response.send_message("✅ Quitada.", ephemeral=True)
+
+    @ajustes.command(name="palabras", description="Ver palabras prohibidas")
+    async def a_plist(self, i: discord.Interaction):
+        await i.response.send_message(", ".join(sorted(self.badwords.get(i.guild.id, ()))) or "Ninguna.", ephemeral=True)
+
+    @ajustes.command(name="bienvenida_mensaje", description="Mensaje de bienvenida. Usa {user} {server} {count}")
+    async def a_welcome(self, i: discord.Interaction, texto: str):
+        await set_setting(i.guild.id, "welcome_msg", texto[:500]); await i.response.send_message("✅ Guardado. Vista previa:\n" + texto.format(user=i.user.mention, server=i.guild.name, count=i.guild.member_count))
+
+    @ajustes.command(name="niveles_canal", description="Canal para avisos de subida de nivel (vacío = mismo canal)")
+    async def a_lvl(self, i: discord.Interaction, canal: discord.TextChannel = None):
+        await set_setting(i.guild.id, "level_ch", canal.id if canal else 0); await i.response.send_message("✅ Listo.")
+
+    @ajustes.command(name="nivel_rol", description="Dar un rol al alcanzar un nivel")
+    async def a_lvlrole(self, i: discord.Interaction, nivel: app_commands.Range[int, 1, 200], rol: discord.Role):
+        cur = json.loads(await get_setting(i.guild.id, "level_roles", "{}")); cur[str(nivel)] = rol.id
+        await set_setting(i.guild.id, "level_roles", json.dumps(cur)); await i.response.send_message(f"✅ Nivel {nivel} → {rol.mention}", allowed_mentions=discord.AllowedMentions.none())
+
     def __init__(self, bot):
         self.bot = bot; self.snipes = {}; self.afk = {}; self.guess = {}
         self.badwords = {}  # guild -> set
@@ -169,18 +212,6 @@ class Extras(commands.Cog):
     async def rol_quitar(self, i: discord.Interaction, usuario: discord.Member, rol: discord.Role):
         if rol >= i.user.top_role and i.user != i.guild.owner: return await i.response.send_message("Ese rol es muy alto.", ephemeral=True)
         await usuario.remove_roles(rol); await i.response.send_message(f"✅ {rol.mention} quitado a {usuario.mention}", allowed_mentions=discord.AllowedMentions.none())
-    @app_commands.command(description="Activar/desactivar bloqueo de links")
-    @perm(administrator=True)
-    async def antilink(self, i: discord.Interaction, activo: bool):
-        (self.antilink.add if activo else self.antilink.discard)(i.guild.id); await i.response.send_message(f"Antilink: {'ON' if activo else 'OFF'}")
-    @app_commands.command(description="Añadir palabra prohibida")
-    @perm(administrator=True)
-    async def palabra_add(self, i: discord.Interaction, palabra: str):
-        self.badwords.setdefault(i.guild.id, set()).add(palabra.lower()); await i.response.send_message("✅ Añadida.", ephemeral=True)
-    @app_commands.command(description="Quitar palabra prohibida")
-    @perm(administrator=True)
-    async def palabra_quitar(self, i: discord.Interaction, palabra: str):
-        self.badwords.get(i.guild.id, set()).discard(palabra.lower()); await i.response.send_message("✅ Quitada.", ephemeral=True)
     @app_commands.command(description="Ver último mensaje borrado del canal")
     @perm(manage_messages=True)
     async def snipe(self, i: discord.Interaction):
@@ -218,8 +249,8 @@ class Extras(commands.Cog):
         from urllib.parse import quote
         e = discord.Embed(title="QR"); e.set_image(url=f"https://api.qrserver.com/v1/create-qr-code/?size=300x300&data={quote(texto)}")
         await i.response.send_message(embed=e)
-    @app_commands.command(description="Ponerte AFK")
-    async def afk_(self, i: discord.Interaction, motivo: str = "AFK"):
+    @app_commands.command(name="afk", description="Ponerte AFK")
+    async def afk_cmd(self, i: discord.Interaction, motivo: str = "AFK"):
         self.afk[i.user.id] = motivo; await i.response.send_message(f"💤 Ahora estás AFK: {motivo}")
     @app_commands.command(description="Enviar una sugerencia en este canal")
     async def sugerencia(self, i: discord.Interaction, texto: str):
