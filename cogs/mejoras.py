@@ -12,7 +12,7 @@ CATS = {
  "⭐ Niveles y perfil": "rango top_xp perfil cumple cumples",
  "🎮 Minijuegos": "8ball dado moneda elegir ppt tictactoe blackjack trivia slots adivina ship",
  "😄 Diversión": "meme_texto abrazo porcentaje reverso chiste",
- "🔧 Utilidad": "ping avatar userinfo serverinfo roleinfo botinfo icono encuesta recordar calc qr afk sugerencia cuenta clima mensaje_dm mover_voz clon_canal backup",
+ "🔧 Utilidad": "ping avatar userinfo serverinfo roleinfo botinfo icono encuesta recordar calc qr afk sugerencia cuenta clima mensaje_dm mover_voz clon_canal backup nuke",
 }
 
 class HelpSelect(discord.ui.Select):
@@ -37,6 +37,54 @@ class HelpView(discord.ui.View):
         super().__init__(timeout=120); self.user = user; self.add_item(HelpSelect(bot))
     async def interaction_check(self, i): return i.user == self.user
 
+
+class NukeConfirm(discord.ui.Modal, title="Confirmación irreversible"):
+    confirm = discord.ui.TextInput(
+        label="Escribe exactamente el nombre de este servidor",
+        placeholder="Nombre del servidor",
+        min_length=1,
+        max_length=100,
+        required=True,
+    )
+
+    def __init__(self, guild: discord.Guild):
+        super().__init__(timeout=120)
+        self.guild_id = guild.id
+        self.guild_name = guild.name
+
+    async def on_submit(self, i: discord.Interaction):
+        g = i.guild
+        if g is None or g.id != self.guild_id or i.user.id != g.owner_id:
+            return await i.response.send_message("Cancelado: solo el dueño de este servidor puede confirmarlo.", ephemeral=True)
+        if str(self.confirm).strip() != self.guild_name:
+            return await i.response.send_message("El texto no coincide. No se borró nada.", ephemeral=True)
+        me = g.me
+        if not me or not me.guild_permissions.manage_channels or not me.guild_permissions.manage_roles:
+            return await i.response.send_message("El bot necesita permisos de Administrar canales y Administrar roles. No se borró nada.", ephemeral=True)
+        await i.response.defer(ephemeral=True, thinking=True)
+        deleted_channels = deleted_roles = failed = 0
+        # Primero borra canales no-categoría y al final sus categorías.
+        channels = sorted(list(g.channels), key=lambda c: isinstance(c, discord.CategoryChannel))
+        for ch in channels:
+            try:
+                await ch.delete(reason=f"Nuke confirmado por dueño del servidor {i.user} ({i.user.id})")
+                deleted_channels += 1
+            except discord.HTTPException:
+                failed += 1
+        # @everyone y roles gestionados por integraciones/bots no se pueden borrar.
+        roles = sorted((r for r in g.roles if not r.is_default() and not r.managed), key=lambda r: r.position)
+        for role in roles:
+            try:
+                await role.delete(reason=f"Nuke confirmado por dueño del servidor {i.user} ({i.user.id})")
+                deleted_roles += 1
+            except discord.HTTPException:
+                failed += 1
+        await i.followup.send(
+            f"🧨 Proceso terminado. Borré **{deleted_channels} canales** y **{deleted_roles} roles**. "
+            f"Fallos por permisos o límites de Discord: **{failed}**. El servidor y sus miembros siguen existiendo.",
+            ephemeral=True,
+        )
+
 class Mejoras(commands.Cog):
     def __init__(self, bot): self.bot = bot
     async def cog_load(self): self.backup_loop.start()
@@ -53,6 +101,24 @@ class Mejoras(commands.Cog):
     async def _help(self, i: discord.Interaction):
         e = discord.Embed(title="📖 Ayuda", description=f"Tengo **{len(self.bot.tree.get_commands())}** comandos. Elige una categoría en el menú de abajo.", color=0x5865F2)
         await i.response.send_message(embed=e, view=HelpView(self.bot, i.user), ephemeral=True)
+    @app_commands.command(description="BORRA todos los canales y roles personalizados del servidor; confirmación del dueño")
+    @app_commands.guild_only()
+    @app_commands.default_permissions(administrator=True)
+    async def nuke(self, i: discord.Interaction):
+        if i.guild is None or i.user.id != i.guild.owner_id:
+            return await i.response.send_message("Solo el dueño del servidor puede iniciar este comando.", ephemeral=True)
+        me = i.guild.me
+        if not me or not me.guild_permissions.manage_channels or not me.guild_permissions.manage_roles:
+            return await i.response.send_message("El bot necesita Administrar canales y Administrar roles. No se hizo ningún cambio.", ephemeral=True)
+        e = discord.Embed(
+            title="⚠️ Acción irreversible",
+            description=(f"Esto borrará **todos los canales** (incluidos mensajes y categorías) y **todos los roles personalizados** "
+                        f"de **{i.guild.name}**. No expulsará miembros ni borrará el servidor, emojis o stickers. "
+                        f"Para seguir, escribe abajo exactamente el nombre del servidor: **{i.guild.name}**."),
+            color=0xED4245,
+        )
+        await i.response.send_modal(NukeConfirm(i.guild))
+
     @app_commands.command(name="help", description="Menú de ayuda con todos los comandos")
     async def help_cmd(self, i: discord.Interaction): await self._help(i)
 
