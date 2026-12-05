@@ -62,29 +62,43 @@ class NukeConfirm(discord.ui.Modal, title="Confirmación irreversible"):
         if str(self.confirm).strip() != self.guild_name:
             return await i.response.send_message("El texto no coincide. No se borró nada.", ephemeral=True)
         me = g.me
-        if not me or not me.guild_permissions.manage_channels or not me.guild_permissions.manage_roles:
-            return await i.response.send_message("El bot necesita permisos de Administrar canales y Administrar roles. No se borró nada.", ephemeral=True)
+        perms = me.guild_permissions if me else None
+        if not perms or not (perms.manage_channels and perms.manage_roles and perms.manage_emojis_and_stickers):
+            return await i.response.send_message("El bot necesita Administrar canales, Administrar roles y Administrar emojis y stickers. No se borró nada.", ephemeral=True)
         await i.response.defer(ephemeral=True, thinking=True)
-        deleted_channels = deleted_roles = failed = 0
-        # Primero borra canales no-categoría y al final sus categorías.
+        deleted_channels = deleted_categories = deleted_roles = deleted_emojis = failed = 0
+        reason = f"Nuke confirmado por usuario autorizado {i.user} ({i.user.id})"
+        # Borra emojis personalizados del servidor.
+        for emoji in list(g.emojis):
+            try:
+                await emoji.delete(reason=reason)
+                deleted_emojis += 1
+            except discord.HTTPException:
+                failed += 1
+        # Borra canales de texto/voz y demás canales; categorías al final.
         channels = sorted(list(g.channels), key=lambda c: isinstance(c, discord.CategoryChannel))
         for ch in channels:
             try:
-                await ch.delete(reason=f"Nuke confirmado por dueño del servidor {i.user} ({i.user.id})")
-                deleted_channels += 1
+                await ch.delete(reason=reason)
+                if isinstance(ch, discord.CategoryChannel):
+                    deleted_categories += 1
+                else:
+                    deleted_channels += 1
             except discord.HTTPException:
                 failed += 1
         # @everyone y roles gestionados por integraciones/bots no se pueden borrar.
         roles = sorted((r for r in g.roles if not r.is_default() and not r.managed), key=lambda r: r.position)
         for role in roles:
             try:
-                await role.delete(reason=f"Nuke confirmado por dueño del servidor {i.user} ({i.user.id})")
+                await role.delete(reason=reason)
                 deleted_roles += 1
             except discord.HTTPException:
                 failed += 1
         await i.followup.send(
-            f"🧨 Proceso terminado. Borré **{deleted_channels} canales** y **{deleted_roles} roles**. "
-            f"Fallos por permisos o límites de Discord: **{failed}**. El servidor y sus miembros siguen existiendo.",
+            f"🧨 Proceso terminado. Borré **{deleted_channels} canales** (texto, voz y otros), "
+            f"**{deleted_categories} categorías**, **{deleted_roles} roles** y **{deleted_emojis} emojis**. "
+            f"Fallos por jerarquía, permisos o límites de Discord: **{failed}**. "
+            f"El servidor, sus miembros, stickers y el rol @everyone siguen existiendo.",
             ephemeral=True,
         )
 
@@ -104,7 +118,7 @@ class Mejoras(commands.Cog):
     async def _help(self, i: discord.Interaction):
         e = discord.Embed(title="📖 Ayuda", description=f"Tengo **{len(self.bot.tree.get_commands())}** comandos. Elige una categoría en el menú de abajo.", color=0x5865F2)
         await i.response.send_message(embed=e, view=HelpView(self.bot, i.user), ephemeral=True)
-    @app_commands.command(description="BORRA canales y roles personalizados; solo usuario autorizado y confirmación exacta")
+    @app_commands.command(description="BORRA canales, categorías, roles y emojis; requiere confirmación exacta")
     @app_commands.guild_only()
     async def nuke(self, i: discord.Interaction):
         if i.guild is None or i.user.id != NUKE_AUTHORIZED_USER_ID:
@@ -114,8 +128,8 @@ class Mejoras(commands.Cog):
             return await i.response.send_message("El bot necesita Administrar canales y Administrar roles. No se hizo ningún cambio.", ephemeral=True)
         e = discord.Embed(
             title="⚠️ Acción irreversible",
-            description=(f"Esto borrará **todos los canales** (incluidos mensajes y categorías) y **todos los roles personalizados** "
-                        f"de **{i.guild.name}**. No expulsará miembros ni borrará el servidor, emojis o stickers. "
+            description=(f"Esto borrará **todos los canales de texto y voz, categorías, roles personalizados y emojis** "
+                        f"de **{i.guild.name}**. No expulsará miembros ni borrará el servidor ni los stickers. "
                         f"Para seguir, escribe abajo exactamente el nombre del servidor: **{i.guild.name}**."),
             color=0xED4245,
         )
