@@ -127,6 +127,26 @@ async def add_coins(gid, uid, n):
         await db.execute("UPDATE economy SET coins=coins+? WHERE guild_id=? AND user_id=?", (n, gid, uid))
         await db.commit()
 
+# ---------- Presencia ----------
+async def update_rotating_presence():
+    mode = getattr(bot, "_presence_mode", 0)
+    if mode == 0:
+        # Discord's cached member_count is per guild; members present in several
+        # servers may be counted more than once in this combined membership total.
+        users = sum(guild.member_count or 0 for guild in bot.guilds)
+        activity_text = f"{users:,} usuarios | /help"
+    else:
+        activity_text = f"{len(bot.guilds):,} servidores | /help"
+    await bot.change_presence(
+        status=discord.Status.dnd,
+        activity=discord.Activity(type=discord.ActivityType.watching, name=activity_text),
+    )
+
+@tasks.loop(seconds=20)
+async def rotate_presence():
+    bot._presence_mode = 1 - getattr(bot, "_presence_mode", 0)
+    await update_rotating_presence()
+
 # ---------- Eventos ----------
 @bot.event
 async def on_ready():
@@ -139,7 +159,9 @@ async def on_ready():
     except Exception as e:
         print(f"ERROR: no se pudieron sincronizar todos los comandos slash. Detalle: {e!r}")
     if not check_reminders.is_running(): check_reminders.start()
-    await bot.change_presence(status=discord.Status.dnd, activity=discord.Activity(type=discord.ActivityType.watching, name="Vergas"))
+    bot._presence_mode = 0
+    await update_rotating_presence()
+    if not rotate_presence.is_running(): rotate_presence.start()
     print(f"Conectado como {bot}")
 
 @bot.event

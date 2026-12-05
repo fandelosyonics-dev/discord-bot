@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1
+- Presencia No molestar que alterna cada 20 segundos entre el total de usuarios de los servidores y el número de servidores.
+- Ambas actividades usan «Observando» y muestran `/help`.
+
+
 ## 1.5.0
 - Añade TecnoBot Snake, una Activity HTML jugable en móvil y escritorio.
 - Sirve el juego por HTTPS desde el dominio del servicio Railway en el puerto 19132 y añade una ruta de salud.

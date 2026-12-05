@@ -1,6 +1,6 @@
-# Bot de Discord en español — v1.5.0
+# Bot de Discord en español — v1.5.1
 
-Bot con moderación, utilidades, economía, niveles, tickets, minijuegos y una Activity jugable de Snake al iniciar TecnoBot. Comandos slash. Escribe `/ayuda` para ver todo.
+Bot con moderación, utilidades, economía, niveles, tickets, minijuegos y una Activity jugable de Snake al iniciar TecnoBot. Su presencia alterna entre usuarios y servidores con `/help`. Comandos slash. Escribe `/ayuda` para ver todo.
 
 ## Instalar
 ```
