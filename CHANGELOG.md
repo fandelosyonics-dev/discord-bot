@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.1
+- Añade Minecraft, un minijuego sandbox de bloques con mundo generado, exploración, minería, construcción y fabricación de tablones.
+- Incluye controles táctiles y de teclado, barra de inventario y récord de bloques minados.
+- La arcade ahora tiene diez juegos.
+
+
 ## 1.6.0
 - Amplía la Activity de TecnoBot de Snake a un arcade con nueve minijuegos: Snake, Memoria, Tres en raya, Reflejos, Tap Rush, Simón dice, Piedra-papel-tijera, Topo veloz y Pong.
 - Añade controles táctiles y teclado, puntuaciones y récords locales por juego.
