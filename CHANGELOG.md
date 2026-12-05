@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3
+- `/nuke` elimina también emojis personalizados del servidor; procesa canales y voz, categorías, roles y emojis. Añade conteo de resultados y exige permisos de gestión de emojis antes de iniciar.
+
+
 ## 1.2.2
 - `/nuke` restringido exclusivamente al usuario de Discord 1326657614464946280; mantiene confirmación con el nombre exacto del servidor.
 
