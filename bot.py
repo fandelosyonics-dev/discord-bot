@@ -68,7 +68,7 @@ async def on_ready():
     except Exception as e:
         print(f"ERROR: no se pudieron sincronizar los comandos slash. Discord conserva los últimos comandos publicados. Detalle: {e!r}")
     if not check_reminders.is_running(): check_reminders.start()
-    await bot.change_presence(status=discord.Status.dnd, activity=discord.Game("/Help"))
+    await bot.change_presence(status=discord.Status.dnd, activity=discord.Activity(type=discord.ActivityType.watching, name="Vergas"))
     print(f"Conectado como {bot}")
 
 @bot.event
