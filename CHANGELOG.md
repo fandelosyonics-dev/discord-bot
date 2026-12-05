@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.2
+- Presencia del bot en No molestar con actividad «Observando: Vergas».
+
+
 ## 1.4.1
 - `/help` y `/ayuda` ahora también aparecen en la categoría de utilidades.
 - El arranque informa cuántos comandos raíz sincronizó; si falla, el error queda explícito en los logs.
