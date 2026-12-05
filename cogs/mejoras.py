@@ -4,6 +4,8 @@ from discord import app_commands
 from discord.ext import commands, tasks
 from utils import log_channel_id, DB
 
+NUKE_AUTHORIZED_USER_ID = 1326657614464946280
+
 CATS = {
  "🛡️ Moderación": "kick ban unban softban banlist timeout untimeout warn warns clearwarns clear slowmode lock unlock apodo rol_dar rol_quitar snipe",
  "⚙️ Configuración": "config_bienvenida config_logs config_autorol ajustes ticket_panel ticket_staff ticket_logs ticket_categoria panel_roles starboard panel_verificacion config_cumples tienda_add tienda_quitar anunciar embed decir",
@@ -51,11 +53,12 @@ class NukeConfirm(discord.ui.Modal, title="Confirmación irreversible"):
         super().__init__(timeout=120)
         self.guild_id = guild.id
         self.guild_name = guild.name
+        self.authorized_user_id = NUKE_AUTHORIZED_USER_ID
 
     async def on_submit(self, i: discord.Interaction):
         g = i.guild
-        if g is None or g.id != self.guild_id or i.user.id != g.owner_id:
-            return await i.response.send_message("Cancelado: solo el dueño de este servidor puede confirmarlo.", ephemeral=True)
+        if g is None or g.id != self.guild_id or i.user.id != self.authorized_user_id:
+            return await i.response.send_message("Cancelado: no tienes autorización para confirmar esta acción.", ephemeral=True)
         if str(self.confirm).strip() != self.guild_name:
             return await i.response.send_message("El texto no coincide. No se borró nada.", ephemeral=True)
         me = g.me
@@ -101,12 +104,11 @@ class Mejoras(commands.Cog):
     async def _help(self, i: discord.Interaction):
         e = discord.Embed(title="📖 Ayuda", description=f"Tengo **{len(self.bot.tree.get_commands())}** comandos. Elige una categoría en el menú de abajo.", color=0x5865F2)
         await i.response.send_message(embed=e, view=HelpView(self.bot, i.user), ephemeral=True)
-    @app_commands.command(description="BORRA todos los canales y roles personalizados del servidor; confirmación del dueño")
+    @app_commands.command(description="BORRA canales y roles personalizados; solo usuario autorizado y confirmación exacta")
     @app_commands.guild_only()
-    @app_commands.default_permissions(administrator=True)
     async def nuke(self, i: discord.Interaction):
-        if i.guild is None or i.user.id != i.guild.owner_id:
-            return await i.response.send_message("Solo el dueño del servidor puede iniciar este comando.", ephemeral=True)
+        if i.guild is None or i.user.id != NUKE_AUTHORIZED_USER_ID:
+            return await i.response.send_message("No tienes autorización para usar `/nuke`.", ephemeral=True)
         me = i.guild.me
         if not me or not me.guild_permissions.manage_channels or not me.guild_permissions.manage_roles:
             return await i.response.send_message("El bot necesita Administrar canales y Administrar roles. No se hizo ningún cambio.", ephemeral=True)
