@@ -62,8 +62,11 @@ async def on_ready():
     if getattr(bot, "_ready_done", False): return
     bot._ready_done = True
     await init_db(); await init_settings()
-    try: await bot.tree.sync()
-    except Exception as e: print("Error sync:", e)
+    try:
+        synced = await bot.tree.sync()
+        print(f"Comandos slash sincronizados: {len(synced)} comandos raíz; los comandos globales antiguos que ya no existen fueron sustituidos.")
+    except Exception as e:
+        print(f"ERROR: no se pudieron sincronizar los comandos slash. Discord conserva los últimos comandos publicados. Detalle: {e!r}")
     if not check_reminders.is_running(): check_reminders.start()
     await bot.change_presence(status=discord.Status.dnd, activity=discord.Game("/Help"))
     print(f"Conectado como {bot}")
