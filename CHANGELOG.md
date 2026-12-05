@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.4
+- La sincronización reintenta si otra réplica de Railway modifica o crea el mismo comando a la vez.
+- Reduce llamadas a Discord usando una lectura inicial y solo vuelve a consultar en caso de conflicto.
+
+
 ## 1.4.3
 - Comandos globales sincronizados uno por uno, evitando el error de Discord 50240 con Activity Entry Point.
 - Conserva el comando Entry Point de Discord y elimina comandos slash obsoletos individualmente.
