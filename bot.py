@@ -27,6 +27,46 @@ async def init_db():
         """)
         await db.commit()
 
+async def sync_commands_preserving_entry_point():
+    """Sync this bot's commands one by one so Discord's Activity Entry Point stays intact.
+
+    Discord rejects bulk overwrite requests if an application has an Entry Point command.
+    We upsert the bot's own commands individually and remove only obsolete standard commands.
+    """
+    app_id = bot.application_id
+    if app_id is None:
+        raise RuntimeError("Discord application ID is not available yet")
+
+    local_payloads = [command.to_dict(bot.tree) for command in bot.tree._get_all_commands()]
+    remote = await bot.tree.fetch_commands()
+    remote_by_key = {(command.name, int(command.type.value)): command for command in remote}
+    wanted_keys = {(payload["name"], int(payload.get("type", 1))) for payload in local_payloads}
+    updated = created = removed = preserved = 0
+
+    # Free command slots first and remove stale legacy commands. Never touch the
+    # special Activity Entry Point (type 4), which caused the old bulk-sync error.
+    for command in remote:
+        ctype = int(command.type.value)
+        if ctype == 4:
+            preserved += 1
+        elif (command.name, ctype) not in wanted_keys:
+            await command.delete()
+            removed += 1
+
+    for payload in local_payloads:
+        key = (payload["name"], int(payload.get("type", 1)))
+        existing = remote_by_key.get(key)
+        if existing is not None:
+            # Type and ID are server-owned; patch the desired fields only.
+            patch = {k: v for k, v in payload.items() if k != "type"}
+            await bot.http.edit_global_command(app_id, existing.id, patch)
+            updated += 1
+        else:
+            await bot.http.upsert_global_command(app_id, payload)
+            created += 1
+
+    return updated, created, removed, preserved
+
 async def get_cfg(gid):
     async with aiosqlite.connect(DB) as db:
         c = await db.execute("SELECT welcome_ch,log_ch,autorole,ticket_cat FROM config WHERE guild_id=?", (gid,))
@@ -63,10 +103,10 @@ async def on_ready():
     bot._ready_done = True
     await init_db(); await init_settings()
     try:
-        synced = await bot.tree.sync()
-        print(f"Comandos slash sincronizados: {len(synced)} comandos raíz; los comandos globales antiguos que ya no existen fueron sustituidos.")
+        updated, created, removed, preserved = await sync_commands_preserving_entry_point()
+        print(f"Comandos globales sincronizados individualmente: {updated} actualizados, {created} creados, {removed} obsoletos eliminados; {preserved} Entry Point preservado(s).")
     except Exception as e:
-        print(f"ERROR: no se pudieron sincronizar los comandos slash. Discord conserva los últimos comandos publicados. Detalle: {e!r}")
+        print(f"ERROR: no se pudieron sincronizar todos los comandos slash. Detalle: {e!r}")
     if not check_reminders.is_running(): check_reminders.start()
     await bot.change_presence(status=discord.Status.dnd, activity=discord.Activity(type=discord.ActivityType.watching, name="Vergas"))
     print(f"Conectado como {bot}")
