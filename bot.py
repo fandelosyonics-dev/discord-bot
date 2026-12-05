@@ -5,6 +5,8 @@ from discord.ext import commands, tasks
 import aiosqlite, json
 from utils import get_setting, init_settings
 from dotenv import load_dotenv
+from activity_server import create_activity_app
+from aiohttp import web
 
 load_dotenv()
 DB = os.getenv("DB_PATH", "bot.db")
@@ -498,11 +500,24 @@ async def main():
     token = os.getenv("DISCORD_TOKEN", "").strip().strip('"').strip("'")
     if not token:
         raise SystemExit("Falta DISCORD_TOKEN. Crea el archivo .env o la variable de entorno.")
-    async with bot:
-        for ext in ("cogs.extras", "cogs.tickets", "cogs.more", "cogs.social", "cogs.mejoras", "cogs.pack50"):
-            try: await bot.load_extension(ext)
-            except Exception as e: print(f"No pude cargar {ext}: {e!r}")
-        await bot.start(token)
+
+    # Railway already routes the Activity domain to port 19132. Serve the game
+    # and the Discord bot in the same process so the Activity URL is always live.
+    port = int(os.getenv("ACTIVITY_PORT", os.getenv("PORT", "19132")))
+    runner = web.AppRunner(create_activity_app())
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+    print(f"Activity TecnoBot Snake disponible en HTTP, puerto {port}")
+
+    try:
+        async with bot:
+            for ext in ("cogs.extras", "cogs.tickets", "cogs.more", "cogs.social", "cogs.mejoras", "cogs.pack50"):
+                try: await bot.load_extension(ext)
+                except Exception as e: print(f"No pude cargar {ext}: {e!r}")
+            await bot.start(token)
+    finally:
+        await runner.cleanup()
 
 if __name__ == "__main__":
     import traceback

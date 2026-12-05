@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07140d">
+  <title>TecnoBot Snake</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07140d;--panel:#0f2418;--green:#54f28d;--lime:#b6ff6b;--text:#eaffef;--muted:#9ab5a1;--line:#244b31;--danger:#ff667a}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -20%,#21482b 0,#0b1b11 48%,var(--bg) 100%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}body{min-height:100dvh;display:grid;place-items:center;padding:18px}.wrap{width:min(100%,560px);display:flex;flex-direction:column;gap:14px}.brand{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand small{color:var(--muted);letter-spacing:.16em;font-weight:800}.brand h1{font-size:clamp(25px,7vw,38px);margin:3px 0 0;letter-spacing:-.04em}.brand h1 span{color:var(--green)}.pill{border:1px solid #386443;background:#0c2114;border-radius:999px;padding:8px 12px;color:var(--lime);font-weight:800;font-size:13px;white-space:nowrap}.panel{background:linear-gradient(160deg,#11271a,#0a1910);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 18px 60px #0007}.stats{display:flex;justify-content:space-between;align-items:center;margin:0 2px 12px;color:var(--muted);font-size:14px}.stats strong{color:var(--lime);font-size:20px;margin-left:5px}.canvas-box{position:relative;width:100%;aspect-ratio:1;background:#06100a;border:1px solid #356043;border-radius:14px;overflow:hidden;touch-action:none}canvas{display:block;width:100%;height:100%}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#06100ad9;text-align:center;padding:20px}.overlay.hidden{display:none}.card{max-width:290px}.card .icon{font-size:42px;line-height:1.2}.card h2{font-size:24px;margin:8px 0}.card p{color:#b5c9b8;line-height:1.5;margin:0 0 18px}.btn{min-height:48px;border:0;border-radius:13px;padding:0 18px;font-weight:900;font-size:16px;color:#06120a;background:linear-gradient(135deg,var(--lime),var(--green));box-shadow:0 5px 20px #54f28d33;cursor:pointer}.btn:active,.arrow:active{transform:scale(.97)}.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}.hint{font-size:12px;color:var(--muted);line-height:1.4}.controls{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,48px);gap:6px;justify-content:center;touch-action:manipulation}.arrow{border:1px solid #386443;border-radius:13px;background:#102419;color:var(--text);font-size:22px;min-width:48px;min-height:44px;cursor:pointer}.arrow.up{grid-column:2;grid-row:1}.arrow.left{grid-column:1;grid-row:2}.arrow.down{grid-column:2;grid-row:2}.arrow.right{grid-column:3;grid-row:2}.footer{text-align:center;color:#75927c;font-size:11px}.best{color:#d5ffbc}.hidden-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+    @media(min-width:520px){body{padding:28px}.panel{padding:18px}.bar{padding:0 4px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="brand"><div><small>TECNOBOT ARCADE</small><h1>SNAKE <span>⚡</span></h1></div><div class="pill">🐍 A COMER</div></header>
+    <section class="panel" aria-label="Juego Snake">
+      <div class="stats"><span>Puntos<strong id="score">0</strong></span><span>Récord<strong class="best" id="best">0</strong></span><span id="state">LISTO</span></div>
+      <div class="canvas-box"><canvas id="game" width="420" height="420" aria-label="Tablero de Snake"></canvas>
+        <div class="overlay" id="overlay"><div class="card"><div class="icon" id="overlayIcon">🐍</div><h2 id="overlayTitle">¿Listo para jugar?</h2><p id="overlayText">Come los cristales verdes, evita chocar y supera tu récord. Juega con las flechas o deslizando el dedo.</p><button class="btn" id="start">INICIAR PARTIDA</button></div></div>
+      </div>
+    </section>
+    <div class="bar"><div class="hint">Usa <b>WASD</b>, las flechas o los botones.<br>En móvil también puedes deslizar.</div><div class="controls" aria-label="Controles"><button class="arrow up" data-dir="up" aria-label="Arriba">↑</button><button class="arrow left" data-dir="left" aria-label="Izquierda">←</button><button class="arrow down" data-dir="down" aria-label="Abajo">↓</button><button class="arrow right" data-dir="right" aria-label="Derecha">→</button></div></div>
+    <div class="footer">Partida individual · ¿Quién logra más puntos?</div>
+    <div id="announce" class="hidden-live" aria-live="polite"></div>
+  </main>
+<script>
+(()=>{
+ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),overlay=document.getElementById('overlay');
+ const scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),stateEl=document.getElementById('state');
+ const titleEl=document.getElementById('overlayTitle'),textEl=document.getElementById('overlayText'),iconEl=document.getElementById('overlayIcon'),startBtn=document.getElementById('start');
+ const N=21,C=20,colors={bg:'#06100a',grid:'#12271a',snake:'#54f28d',head:'#b6ff6b',food:'#d1ff62'};
+ let snake,dir,nextDir,food,score,timer=null,alive=false,stepMs=145,swipeStart=null;
+ const cell=C;
+ function cellRect(x,y){return {x:Math.round((canvas.width-N*cell)/2+x*cell),y:Math.round((canvas.height-N*cell)/2+y*cell)}}
+ function reset(){snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir={x:1,y:0};nextDir={x:1,y:0};score=0;stepMs=145;scoreEl.textContent='0';food=spawnFood();draw()}
+ function spawnFood(){let p;do{p={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(snake.some(s=>s.x===p.x&&s.y===p.y));return p}
+ function draw(){ctx.fillStyle=colors.bg;ctx.fillRect(0,0,canvas.width,canvas.height);const ox=(canvas.width-N*cell)/2,oy=(canvas.height-N*cell)/2;
+  ctx.strokeStyle=colors.grid;ctx.lineWidth=1;for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(ox+i*cell,oy);ctx.lineTo(ox+i*cell,oy+N*cell);ctx.stroke();ctx.beginPath();ctx.moveTo(ox,oy+i*cell);ctx.lineTo(ox+N*cell,oy+i*cell);ctx.stroke()}
+  const f=cellRect(food.x,food.y);ctx.shadowColor=colors.food;ctx.shadowBlur=16;ctx.fillStyle=colors.food;ctx.beginPath();ctx.arc(f.x+cell/2,f.y+cell/2,cell*.31,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  snake.forEach((s,i)=>{const r=cellRect(s.x,s.y),pad=i===0?2:3;ctx.fillStyle=i===0?colors.head:colors.snake;ctx.shadowColor=i===0?colors.head:'transparent';ctx.shadowBlur=i===0?12:0;ctx.beginPath();ctx.roundRect(r.x+pad,r.y+pad,cell-pad*2,cell-pad*2,5);ctx.fill()});ctx.shadowBlur=0;
+  if(snake&&snake.length){const h=cellRect(snake[0].x,snake[0].y);ctx.fillStyle='#092011';let ex=h.x+cell/2+dir.x*4,ey=h.y+cell/2+dir.y*4;ctx.beginPath();ctx.arc(ex-dir.y*4,ey+dir.x*4,1.8,0,7);ctx.arc(ex+dir.y*4,ey-dir.x*4,1.8,0,7);ctx.fill()}}
+ function setDirection(name){const map={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};const d=map[name];if(d&&!(d.x===-dir.x&&d.y===-dir.y))nextDir=d}
+ function tick(){if(!alive)return;dir=nextDir;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(head.x<0||head.y<0||head.x>=N||head.y>=N||snake.some((s,i)=>i<snake.length-1&&s.x===head.x&&s.y===head.y)){endGame();return}snake.unshift(head);if(head.x===food.x&&head.y===food.y){score+=10;scoreEl.textContent=score;document.getElementById('announce').textContent='Puntos: '+score;food=spawnFood();if(stepMs>74){stepMs-=4;clearInterval(timer);timer=setInterval(tick,stepMs)}}else snake.pop();draw()}
+ function endGame(){alive=false;clearInterval(timer);timer=null;stateEl.textContent='FIN';const isRecord=score>best; if(isRecord){best=score;bestEl.textContent=String(best);try{localStorage.setItem('tecnobotSnakeBest',String(best))}catch(_){}} iconEl.textContent='💥';titleEl.textContent='¡Choque!';textEl.textContent='Hiciste '+score+' puntos. '+(isRecord?'¡Nuevo récord!':'¿Puedes superar tu marca?');startBtn.textContent='JUGAR OTRA VEZ';overlay.classList.remove('hidden');document.getElementById('announce').textContent='Partida terminada. Puntuación: '+score}
+ function start(){clearInterval(timer);reset();alive=true;stateEl.textContent='JUGANDO';overlay.classList.add('hidden');timer=setInterval(tick,stepMs)}
+ startBtn.addEventListener('click',start);document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();setDirection(b.dataset.dir)}));
+ window.addEventListener('keydown',e=>{const map={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right', ' ':'start'};const k=map[e.key];if(k){e.preventDefault();if(k==='start'&&!alive)start();else setDirection(k)}});
+ canvas.addEventListener('pointerdown',e=>{swipeStart={x:e.clientX,y:e.clientY}});canvas.addEventListener('pointerup',e=>{if(!swipeStart)return;let dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;if(Math.max(Math.abs(dx),Math.abs(dy))>16)setDirection(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));swipeStart=null});
+ let best=0;try{best=Math.max(0,Number(localStorage.getItem('tecnobotSnakeBest')||0))}catch(_){} bestEl.textContent=String(best);reset();
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+- Añade TecnoBot Snake, una Activity HTML jugable en móvil y escritorio.
+- Sirve el juego por HTTPS desde el dominio del servicio Railway en el puerto 19132 y añade una ruta de salud.
+- Snake incluye controles táctiles, teclado, puntuación, velocidad progresiva y récord local.
+
+
 ## 1.4.4
 - La sincronización reintenta si otra réplica de Railway modifica o crea el mismo comando a la vez.
 - Reduce llamadas a Discord usando una lectura inicial y solo vuelve a consultar en caso de conflicto.

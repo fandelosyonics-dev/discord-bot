@@ -1,6 +1,6 @@
-# Bot de Discord en español — v1.4.4
+# Bot de Discord en español — v1.5.0
 
-Bot con moderación, utilidades, economía, niveles, tickets y minijuegos. Comandos slash. Escribe `/ayuda` para ver todo.
+Bot con moderación, utilidades, economía, niveles, tickets, minijuegos y una Activity jugable de Snake al iniciar TecnoBot. Comandos slash. Escribe `/ayuda` para ver todo.
 
 ## Instalar
 ```
@@ -22,7 +22,10 @@ Nunca subas tu `.env` ni compartas tu token.
 
 Configuración rápida (admin): `/config_bienvenida`, `/config_logs`, `/ticket_staff`, `/ticket_logs`, `/ticket_panel`.
 
-## Comandos v1.4.4
+## Activity: TecnoBot Snake
+La ficha de TecnoBot puede abrir el juego Snake en la actividad. La página se sirve en `https://discord-bot-production-465bb218.up.railway.app/` y el chequeo de servicio está en `/healthz`. Para enlazarlo en Discord Developer Portal, agrega esa URL en `Activities` → `URL Mappings` del app TecnoBot y deja habilitado `Enable Activities`.
+
+## Comandos v1.5.0
 Se añadieron 50 subcomandos organizados bajo `/plus` (25 utilidades) y `/juegosplus` (25 juegos y comandos sociales). Usa `/help` o `/ayuda` para navegar por categorías. Al sincronizar, Discord sustituye los comandos registrados por los que existen actualmente en el código.
 
 ## Ajustes (admin)
