@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+- Añade 50 subcomandos nuevos agrupados bajo `/plus` y `/juegosplus` para respetar el límite de comandos raíz de Discord.
+- `/help` y `/ayuda` incluyen las dos categorías nuevas y muestran únicamente comandos registrados.
+- La sincronización del árbol de comandos elimina del registro de Discord los comandos antiguos que ya no están en el código.
+
+
 ## 1.2.3
 - `/nuke` elimina también emojis personalizados del servidor; procesa canales y voz, categorías, roles y emojis. Añade conteo de resultados y exige permisos de gestión de emojis antes de iniciar.
 
