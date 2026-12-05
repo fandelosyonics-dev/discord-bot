@@ -14,7 +14,7 @@ CATS = {
  "⭐ Niveles y perfil": "rango top_xp perfil cumple cumples",
  "🎮 Minijuegos": "8ball dado moneda elegir ppt tictactoe blackjack trivia slots adivina ship",
  "😄 Diversión": "meme_texto abrazo porcentaje reverso chiste",
- "🔧 Utilidad": "ping avatar userinfo serverinfo roleinfo botinfo icono encuesta recordar calc qr afk sugerencia cuenta clima mensaje_dm mover_voz clon_canal backup nuke",
+ "🔧 Utilidad": "ping avatar userinfo serverinfo roleinfo botinfo icono encuesta recordar calc qr afk sugerencia cuenta clima mensaje_dm mover_voz clon_canal backup nuke help ayuda",
  "➕ Utilidades nuevas": "plus",
  "🎲 Juegos y sociales": "juegosplus",
 }
