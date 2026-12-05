@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0
+- Añade 51 minijuegos jugables, para un total de 61 en TecnoBot Arcade.
+- Nuevos retos de trivia, matemáticas, adivinanzas, reflejos, tap, memoria, secuencias, palabras, laberintos y esquivar obstáculos.
+- Agrega búsqueda para encontrar rápidamente cualquier juego.
+
+
 ## 1.6.1
 - Añade Minecraft, un minijuego sandbox de bloques con mundo generado, exploración, minería, construcción y fabricación de tablones.
 - Incluye controles táctiles y de teclado, barra de inventario y récord de bloques minados.

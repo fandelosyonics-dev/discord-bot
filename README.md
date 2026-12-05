@@ -1,6 +1,6 @@
-# Bot de Discord en español — v1.6.1
+# Bot de Discord en español — v1.7.0
 
-Bot con moderación, utilidades, economía, niveles, tickets, minijuegos y TecnoBot Arcade con diez juegos web: Snake, Memoria, Tres en raya, Reflejos, Tap Rush, Simón dice, Piedra-papel-tijera, Topo veloz, Pong y un sandbox de bloques estilo Minecraft. Su presencia alterna entre usuarios y servidores con `/help`. Comandos slash. Escribe `/ayuda` para ver todo.
+Bot con moderación, utilidades, economía, niveles, tickets y TecnoBot Arcade con 61 juegos web. Su presencia alterna entre usuarios y servidores con `/help`. Comandos slash. Escribe `/ayuda` para ver todo.
 
 ## Instalar
 ```
@@ -23,7 +23,7 @@ Nunca subas tu `.env` ni compartas tu token.
 Configuración rápida (admin): `/config_bienvenida`, `/config_logs`, `/ticket_staff`, `/ticket_logs`, `/ticket_panel`.
 
 ## Activity: TecnoBot Arcade
-La ficha de TecnoBot abre el arcade con diez minijuegos: Snake, Memoria, Tres en raya, Reflejos, Tap Rush, Simón dice, Piedra-papel-tijera, Topo veloz, Pong y un sandbox de bloques estilo Minecraft. En el sandbox puedes explorar, minar, colocar bloques y fabricar tablones. La página se sirve en `https://discord-bot-production-465bb218.up.railway.app/` y el chequeo de servicio está en `/healthz`. Para enlazarlo en Discord Developer Portal, agrega esa URL en `Activities` → `URL Mappings` del app TecnoBot y deja habilitado `Enable Activities`.
+La ficha de TecnoBot abre el arcade con 61 juegos: Snake, Minecraft sandbox, Pong, memoria, trivia, retos de reflejos y puntería, matemáticas, secuencias, palabras, laberintos y esquivar obstáculos. Los 51 juegos nuevos incluyen títulos independientes, búsqueda en la lista y récords guardados por dispositivo. Minecraft permite explorar, minar, colocar bloques y fabricar tablones. La página se sirve en `https://discord-bot-production-465bb218.up.railway.app/` y el chequeo de servicio está en `/healthz`. Para enlazarlo en Discord Developer Portal, agrega esa URL en `Activities` → `URL Mappings` del app TecnoBot y deja habilitado `Enable Activities`.
 
 ## Comandos v1.5.0
 Se añadieron 50 subcomandos organizados bajo `/plus` (25 utilidades) y `/juegosplus` (25 juegos y comandos sociales). Usa `/help` o `/ayuda` para navegar por categorías. Al sincronizar, Discord sustituye los comandos registrados por los que existen actualmente en el código.
