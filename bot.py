@@ -50,20 +50,49 @@ async def sync_commands_preserving_entry_point():
         if ctype == 4:
             preserved += 1
         elif (command.name, ctype) not in wanted_keys:
-            await command.delete()
-            removed += 1
+            key = (command.name, ctype)
+            try:
+                await command.delete()
+                removed += 1
+            except discord.NotFound:
+                # Another Railway replica may have removed the same stale entry.
+                pass
+            remote_by_key.pop(key, None)
 
     for payload in local_payloads:
         key = (payload["name"], int(payload.get("type", 1)))
+        patch = {k: v for k, v in payload.items() if k != "type"}
         existing = remote_by_key.get(key)
         if existing is not None:
-            # Type and ID are server-owned; patch the desired fields only.
-            patch = {k: v for k, v in payload.items() if k != "type"}
-            await bot.http.edit_global_command(app_id, existing.id, patch)
-            updated += 1
-        else:
+            try:
+                await bot.http.edit_global_command(app_id, existing.id, patch)
+                updated += 1
+                continue
+            except discord.NotFound:
+                # A concurrent replica deleted/replaced it; re-fetch this one.
+                remote_now = await bot.tree.fetch_commands()
+                existing = next((c for c in remote_now if (c.name, int(c.type.value)) == key), None)
+                if existing is not None:
+                    try:
+                        await bot.http.edit_global_command(app_id, existing.id, patch)
+                        updated += 1
+                        continue
+                    except discord.NotFound:
+                        pass
+        try:
             await bot.http.upsert_global_command(app_id, payload)
             created += 1
+        except discord.HTTPException as e:
+            # Another replica may have created this command between our fetch
+            # and POST. Resolve by fetching it and applying the intended payload.
+            if e.status != 400:
+                raise
+            remote_now = await bot.tree.fetch_commands()
+            existing = next((c for c in remote_now if (c.name, int(c.type.value)) == key), None)
+            if existing is None:
+                raise
+            await bot.http.edit_global_command(app_id, existing.id, patch)
+            updated += 1
 
     return updated, created, removed, preserved
 
