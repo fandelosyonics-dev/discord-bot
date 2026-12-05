@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.3
+- Comandos globales sincronizados uno por uno, evitando el error de Discord 50240 con Activity Entry Point.
+- Conserva el comando Entry Point de Discord y elimina comandos slash obsoletos individualmente.
+- El log informa cuántos comandos se actualizaron, crearon y eliminaron.
+
+
 ## 1.4.2
 - Presencia del bot en No molestar con actividad «Observando: Vergas».
 
