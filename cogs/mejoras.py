@@ -15,6 +15,8 @@ CATS = {
  "🎮 Minijuegos": "8ball dado moneda elegir ppt tictactoe blackjack trivia slots adivina ship",
  "😄 Diversión": "meme_texto abrazo porcentaje reverso chiste",
  "🔧 Utilidad": "ping avatar userinfo serverinfo roleinfo botinfo icono encuesta recordar calc qr afk sugerencia cuenta clima mensaje_dm mover_voz clon_canal backup nuke",
+ "➕ Utilidades nuevas": "plus",
+ "🎲 Juegos y sociales": "juegosplus",
 }
 
 class HelpSelect(discord.ui.Select):
@@ -116,7 +118,8 @@ class Mejoras(commands.Cog):
 
     # ---------- Ayuda con menú ----------
     async def _help(self, i: discord.Interaction):
-        e = discord.Embed(title="📖 Ayuda", description=f"Tengo **{len(self.bot.tree.get_commands())}** comandos. Elige una categoría en el menú de abajo.", color=0x5865F2)
+        total = sum(len(c.commands) if isinstance(c, app_commands.Group) else 1 for c in self.bot.tree.get_commands())
+        e = discord.Embed(title="📖 Ayuda", description=f"Tengo **{total}** comandos registrados. Elige una categoría en el menú de abajo.", color=0x5865F2)
         await i.response.send_message(embed=e, view=HelpView(self.bot, i.user), ephemeral=True)
     @app_commands.command(description="BORRA canales, categorías, roles y emojis; requiere confirmación exacta")
     @app_commands.guild_only()
