@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0
+- Amplía la Activity de TecnoBot de Snake a un arcade con nueve minijuegos: Snake, Memoria, Tres en raya, Reflejos, Tap Rush, Simón dice, Piedra-papel-tijera, Topo veloz y Pong.
+- Añade controles táctiles y teclado, puntuaciones y récords locales por juego.
+
+
 ## 1.5.1
 - Presencia No molestar que alterna cada 20 segundos entre el total de usuarios de los servidores y el número de servidores.
 - Ambas actividades usan «Observando» y muestran `/help`.
