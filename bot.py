@@ -427,7 +427,7 @@ async def main():
     if not token:
         raise SystemExit("Falta DISCORD_TOKEN. Crea el archivo .env o la variable de entorno.")
     async with bot:
-        for ext in ("cogs.extras", "cogs.tickets", "cogs.more", "cogs.social", "cogs.mejoras"):
+        for ext in ("cogs.extras", "cogs.tickets", "cogs.more", "cogs.social", "cogs.mejoras", "cogs.pack50"):
             try: await bot.load_extension(ext)
             except Exception as e: print(f"No pude cargar {ext}: {e!r}")
         await bot.start(token)
