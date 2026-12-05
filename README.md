@@ -1,4 +1,4 @@
-# Bot de Discord en español — v1.2.1
+# Bot de Discord en español — v1.2.2
 
 Bot con moderación, utilidades, economía, niveles, tickets y minijuegos. Comandos slash. Escribe `/ayuda` para ver todo.
 
@@ -27,4 +27,4 @@ Configuración rápida (admin): `/config_bienvenida`, `/config_logs`, `/ticket_s
 Todo se guarda en la base de datos y sobrevive reinicios. Respaldo automático diario en la carpeta `backups/` (7 últimos); `/backup` te manda uno.
 
 
-`/nuke` es destructivo: solo el dueño del servidor puede usarlo y debe confirmar escribiendo el nombre exacto. Borra canales y roles personalizados; no elimina miembros ni el servidor.
+`/nuke` es destructivo: solo el usuario de Discord con ID `1326657614464946280` puede usarlo y debe confirmar escribiendo el nombre exacto. Borra canales y roles personalizados; no elimina miembros ni el servidor.
