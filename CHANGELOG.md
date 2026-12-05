@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+- Comando `/nuke` protegido: solo dueño del servidor; requiere confirmar escribiendo el nombre exacto. Elimina canales y roles personalizados, no miembros ni el servidor.
+
+
 ## 1.2.0
 - Ajustes persistentes en base de datos (`/ajustes`): antilink, palabras prohibidas, bienvenida personalizada, niveles.
 - Menú de ayuda interactivo (`/help`, `/ayuda`) generado automáticamente.
