@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+- `/nuke` restringido exclusivamente al usuario de Discord 1326657614464946280; mantiene confirmación con el nombre exacto del servidor.
+
+
 ## 1.2.1
 - Comando `/nuke` protegido: solo dueño del servidor; requiere confirmar escribiendo el nombre exacto. Elimina canales y roles personalizados, no miembros ni el servidor.
 
