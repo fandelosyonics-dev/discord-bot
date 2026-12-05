@@ -1,4 +1,4 @@
-# Bot de Discord en español — v1.3.0
+# Bot de Discord en español — v1.4.1
 
 Bot con moderación, utilidades, economía, niveles, tickets y minijuegos. Comandos slash. Escribe `/ayuda` para ver todo.
 
@@ -22,7 +22,7 @@ Nunca subas tu `.env` ni compartas tu token.
 
 Configuración rápida (admin): `/config_bienvenida`, `/config_logs`, `/ticket_staff`, `/ticket_logs`, `/ticket_panel`.
 
-## Comandos v1.3.0
+## Comandos v1.4.1
 Se añadieron 50 subcomandos organizados bajo `/plus` (25 utilidades) y `/juegosplus` (25 juegos y comandos sociales). Usa `/help` o `/ayuda` para navegar por categorías. Al sincronizar, Discord sustituye los comandos registrados por los que existen actualmente en el código.
 
 ## Ajustes (admin)
