@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1
+- `/help` y `/ayuda` ahora también aparecen en la categoría de utilidades.
+- El arranque informa cuántos comandos raíz sincronizó; si falla, el error queda explícito en los logs.
+- Comprobación estática: 154 comandos hoja presentes en el árbol y el menú de ayuda, sin referencias inexistentes.
+
+
 ## 1.3.0
 - Añade 50 subcomandos nuevos agrupados bajo `/plus` y `/juegosplus` para respetar el límite de comandos raíz de Discord.
 - `/help` y `/ayuda` incluyen las dos categorías nuevas y muestran únicamente comandos registrados.
